@@ -1,22 +1,31 @@
 % IMPORT SETTINGS
-\documentclass[12pt,a4paper]{report}
+\documentclass[12pt,a4paper]{article}
 
 % IMPORT SETTINGS
 
 \usepackage{fullpage}
 \usepackage[utf8x]{inputenc}
 \usepackage{amsmath, amssymb}
+\usepackage[pdftex]{graphicx} % Required for including pictures
+\usepackage[pdftex,linkcolor=black,pdfborder={0 0 0}]{hyperref} 
+\usepackage[all]{nowidow} % Tries to remove widows
+\usepackage{calc} % To reset the counter in the document after title page
 \usepackage{tikz}
 
-\author{Alonso Fernández Villanueva Meda}
-\title{Thesis Halfway report}
+\hypersetup{ 	
+pdfsubject = {},
+pdftitle = {Halfway report: Pattern formation in a phytoplankton population based on stochastic models of the ocean turbulence},
+pdfauthor = {Fernández Villanueva Meda, Alonso}
+}
+\author{Fernández Villanueva Meda, Alonso}
+\title{Halfway report: Pattern formation in a phytoplankton population based on stochastic models of the ocean turbulence}
 %\input{include/settings/Settings}
 
 \begin{document}
 \maketitle
 
 % COVER PAGE, TITLE PAGE AND IMPRINT PAGE
-\pagenumbering{roman}			% Roman numbering (starting with i (one)) until first main chapter
+%\pagenumbering{roman}			% Roman numbering (starting with i (one)) until first main chapter
 %\input{include/frontmatter/Titlepage}
 
 % ABSTRACT
@@ -29,12 +38,15 @@
 
 % Acronyms
 \newpage
-\addcontentsline{toc}{chapter}{List of Acronyms}
+%\addcontentsline{toc}{chapter}{List of Acronyms}
 %\input{include/frontmatter/Acronyms}
 
 % Nomenclature
 \newpage
-\addcontentsline{toc}{chapter}{Nomenclature}
+\section{Nomenclature}
+\begin{itemize}
+    \item $\nabla  = \left(\frac{\partial }{\partial x}, \frac{\partial }{\partial y}\right)$
+\end{itemize}
 %\input{include/frontmatter/Nomenclature}
 
 % TABLE OF CONTENTS
@@ -44,11 +56,11 @@
 % OTHER FRONTMATTER
 % List of figures (add to table of contents)
 \cleardoublepage
-\addcontentsline{toc}{chapter}{\listfigurename}
+%\addcontentsline{toc}{chapter}{\listfigurename}
 \listoffigures
 % List of tables (add to table of contents)
 \cleardoublepage
-\addcontentsline{toc}{chapter}{\listtablename}
+%\addcontentsline{toc}{chapter}{\listtablename}
 \listoftables
 
 
@@ -59,8 +71,32 @@
 \setlength{\parskip}{0pt plus 1pt}
 
 % INTRODUCTION
+\section{Introduction}
 %\input{include/Introduction}
-a \cite{serizawa2008patchiness}.
+Phytoplankton blooms are accumulations of microscopic algae in the
+surface layer of fresh and marine water bodies. Some algal blooms
+are beneficial, as they help fix carbon at the base of the food chain which supports fisheries and ecosystems worldwide.
+However, other blooms are considered harmful and have become an environmental problem worldwide, as they
+can create toxin accumulation in the food web that can be very harmful to both marine species
+and humans. Algal bloom frequency and distribution are projected
+to increase with future climate change, with some changes causing
+adverse effects on aquatic ecosystems, fisheries and coastal resources \cite{dai2023coastal}.
+
+The substantial time and spatial heterogeneity of plankton blooms is cited as a big challenge to
+characterize them on a large scale, and thus to answer if algal blooms have changed in recent decades on a global basis \cite{dai2023coastal}.
+Due to this, the emergence of their spatial heterogeneity such as patchiness has become a critical area of
+study in aquatic ecology. Mathematical modelling and computational simulation can help us characterize
+spatial heterogeneity in simplified systems, which can be useful to understand the underlying dynamics
+of the real world phenomena. Despite their importance, state-of-the-art models are limited in predicting timing,
+magnitude, and composition of plankton blooms because they poorly represent turbulence and mixing at the spatial and temporal scales that govern nutrient supply, light exposure, and plankton growth.
+
+So far in the project, the minimalistic two dimensional models
+for pattern formation in plankton blooms like the ones presented in \cite{serizawa2008patchiness} have been succesfully reproduced. Apart from this,
+the flow was made to be compressible, and a different kind of patchiness has been observed, one that follows
+exactly the distribution of the sources of the compressible flow. Another addition was the implementation of the
+stochastic smooth flow described in \cite{bec2024statistical}, which worked as expected within the system
+and the original patchiness patterns were achieved. This flow was also modified to be compressible and the same
+observation was made, the patchiness followed exactly the sources of the compressible flow.
 
 % THEORY
 %\input{include/Theory}
