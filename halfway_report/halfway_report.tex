@@ -25,7 +25,7 @@ pdfauthor = {Fernández Villanueva Meda, Alonso}
 \maketitle
 
 % COVER PAGE, TITLE PAGE AND IMPRINT PAGE
-%\pagenumbering{roman}			% Roman numbering (starting with i (one)) until first main chapter
+\pagenumbering{roman}			% Roman numbering (starting with i (one)) until first main chapter
 %\input{include/frontmatter/Titlepage}
 
 % ABSTRACT
@@ -85,7 +85,9 @@ adverse effects on aquatic ecosystems, fisheries and coastal resources \cite{dai
 The substantial time and spatial heterogeneity of plankton blooms is cited as a big challenge to
 characterize them on a large scale, and thus to answer if algal blooms have changed in recent decades on a global basis \cite{dai2023coastal}.
 Due to this, the emergence of their spatial heterogeneity such as patchiness has become a critical area of
-study in aquatic ecology. Mathematical modelling and computational simulation can help us characterize
+study in aquatic ecology primarily, and is also useful to understand for fields such as economics and public health.
+
+Mathematical modelling and computational simulation can help us characterize
 spatial heterogeneity in simplified systems, which can be useful to understand the underlying dynamics
 of the real world phenomena. Despite their importance, state-of-the-art models are limited in predicting timing,
 magnitude, and composition of plankton blooms because they poorly represent turbulence and mixing at the spatial and temporal scales that govern nutrient supply, light exposure, and plankton growth.
@@ -100,15 +102,70 @@ observation was made, the patchiness followed exactly the sources of the compres
 
 % THEORY
 %\input{include/Theory}
+\section{Theory}
+\subsection{Flow compressibility}
+\subsection{Dynamical system}
+\subsubsection{Base model}
+It's important to explore the dynamical system without movement to contextualize the latter results.
+We begin with the mean-field model, which is described as follows:
+\begin{align}
+    \frac{dN}{dT} & = I_N - k\mu \frac{N}{H_N + N} P - m_N N         \label{Original Nutrient} \\
+    \frac{dP}{dT} & = \mu \frac{N}{H_N + N} P - f_p \frac{P}{H_P + P}\label{Original Plankton}
+\end{align}
+Here, the variables N and P denote the nutrient concentration
+and phytoplankton density, which are functions of the actual
+time T. We assume that the nutrient is phosphorus. $I_N$ is the input rate of nutrients
+from the environment, $\mu$ is the maximum growth rate of
+phytoplankton, $k$ is the nutrient content in phytoplankton, $m_N$
+is the removal rate of nutrients, $f_P$ is the maximum predation
+rate of zooplankton on phytoplankton, and $H_N$ and $H_P$ are
+the half-saturation constants of nutrients and phytoplankton,
+respectively.
+
+\begin{table}[h!]
+    \centering
+    \begin{tabular}{ccccc}
+        \hline
+        Parameters & Meaning                                              & Values  & Units                 & References                \\
+        \hline
+        $I_N$      & Input rate of nutrient                               & 0.00225 & g.m$^{-2}$.day$^{-1}$ & 0.00005-0.002, 0.0-0.0015 \\
+        $\mu$      & Maximum growth rate of phytoplankton                 & 0.5     & day$^{-1}$            & 0.2-8.0, 0.3              \\
+        $k$        & Nutrient content in phytoplankton                    & 0.01    &                       & 0.0088-0.033, 0.02        \\
+        $m_N$      & Loss rate of nutrient                                & 0.015   & day$^{-1}$            & 0.005                     \\
+        $f_p$      & Maximum feeding rate of zooplankton on phytoplankton & 1.8, 2  & g.m$^2$.day$^{-1}$    & 0.045-13.8, 2.0           \\
+        $H_N$      & Half-saturation constant of nutrient                 & 0.005   & g/m$^2$               & 0.0005-0.08, 0.005        \\
+        $H_P$      & Half-saturation constant of phytoplankton            & 4       & g/m$^2$               & $\sqrt{60}, \sqrt{6}$     \\
+        \hline
+    \end{tabular}
+    \caption{Parameter values in mathematical model \eqref{Original Nutrient} - \eqref{Original Plankton}}
+    \label{Original Parameters}
+\end{table}
+
+It would be very beneficial to reduce the number of parameters, so we must introduce dimensionless time $t = $
+and the variables
+\subsubsection{Model with two spatial dimensions}
+
+
 
 % METHODS
 %\input{include/Methods}
-
+\section{Methods}
+\subsection{Discrete operators}
+\subsection{Gaussian eddie model}
+\subsection{Stochastic Gaussian model}
 % RESULTS
 %\input{include/Results}
+\section{Results}
+\subsection{Gaussian eddie model}
+\subsubsection{Incompressible Flow}
+\subsubsection{Compressible flow}
 
+\subsection{Stochastic Gaussian model}
+\subsubsection{Incompressible Flow}
+\subsubsection{Compressible flow}
 % CONCLUSION
 %\input{include/Conclusion}
+\section{Conclussions and Outlook}
 
 % REFERENCES / BIBLIOGRAPHY
 \cleardoublepage
