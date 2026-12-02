@@ -11,6 +11,7 @@
 \usepackage[all]{nowidow} % Tries to remove widows
 \usepackage{calc} % To reset the counter in the document after title page
 \usepackage{tikz}
+\usepackage{tabularx}
 
 \hypersetup{ 	
 pdfsubject = {},
@@ -122,27 +123,28 @@ rate of zooplankton on phytoplankton, and $H_N$ and $H_P$ are
 the half-saturation constants of nutrients and phytoplankton,
 respectively.
 
-\begin{table}[h!]
+\begin{table}[h]
     \centering
-    \begin{tabular}{ccccc}
+    \begin{tabular}{cccc}
         \hline
-        Parameters & Meaning                                              & Values  & Units                 & References                \\
+        Parameters & Values  & Units                 & References                                                                   \\
         \hline
-        $I_N$      & Input rate of nutrient                               & 0.00225 & g.m$^{-2}$.day$^{-1}$ & 0.00005-0.002, 0.0-0.0015 \\
-        $\mu$      & Maximum growth rate of phytoplankton                 & 0.5     & day$^{-1}$            & 0.2-8.0, 0.3              \\
-        $k$        & Nutrient content in phytoplankton                    & 0.01    &                       & 0.0088-0.033, 0.02        \\
-        $m_N$      & Loss rate of nutrient                                & 0.015   & day$^{-1}$            & 0.005                     \\
-        $f_p$      & Maximum feeding rate of zooplankton on phytoplankton & 1.8, 2  & g.m$^2$.day$^{-1}$    & 0.045-13.8, 2.0           \\
-        $H_N$      & Half-saturation constant of nutrient                 & 0.005   & g/m$^2$               & 0.0005-0.08, 0.005        \\
-        $H_P$      & Half-saturation constant of phytoplankton            & 4       & g/m$^2$               & $\sqrt{60}, \sqrt{6}$     \\
+        $I_N$      & 0.00225 & g.m$^{-2}$.day$^{-1}$ & 0.00005-0.002 \cite{deangelis1989effects}, 0.0-0.0015 \cite{amemiya2005lake} \\
+        $\mu$      & 0.5     & day$^{-1}$            & 0.2-8.0 \cite{bowieates}, 0.3 \cite{deangelis1989effects}                    \\
+        $k$        & 0.01    &                       & 0.0088-0.033 \cite{bowieates}, 0.02 \cite{deangelis1989effects}              \\
+        $m_N$      & 0.015   & day$^{-1}$            & 0.005 \cite{deangelis1989effects}                                            \\
+        $f_p$      & 1.8, 2  & g.m$^2$.day$^{-1}$    & 0.045-13.8 \cite{bowieates}, 2.0 \cite{deangelis1989effects}                 \\
+        $H_N$      & 0.005   & g/m$^2$               & 0.0005-0.08 \cite{bowieates}, 0.005 \cite{deangelis1989effects}              \\
+        $H_P$      & 4       & g/m$^2$               & $\sqrt{60} \cite{deangelis1989effects}, \sqrt{6} \cite{amemiya2005lake}$     \\
         \hline
     \end{tabular}
     \caption{Parameter values in mathematical model \eqref{Original Nutrient} - \eqref{Original Plankton}}
     \label{Original Parameters}
 \end{table}
 
-It would be very beneficial to reduce the number of parameters, so we must introduce dimensionless time $t = $
-and the variables
+It would be very beneficial to reduce the number of parameters, so we must introduce dimensionless time $t = \mu T$ and
+dimensionless variables $n = \dfrac{N}{H_N}$ and $p = \dfrac{P}{H_P}$
+
 \subsubsection{Model with two spatial dimensions}
 
 
