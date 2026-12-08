@@ -44,10 +44,10 @@ pdfauthor = {Fernández Villanueva Meda, Alonso}
 
 % Nomenclature
 \newpage
-\section{Nomenclature}
-\begin{itemize}
-    \item $\nabla  = \left(\frac{\partial }{\partial x}, \frac{\partial }{\partial y}\right)$
-\end{itemize}
+%\section{Nomenclature}
+%\begin{itemize}
+%    \item $\nabla  = \left(\frac{\partial }{\partial x}, \frac{\partial }{\partial y}\right)$
+%\end{itemize}
 %\input{include/frontmatter/Nomenclature}
 
 % TABLE OF CONTENTS
@@ -103,15 +103,13 @@ observation was made, the patchiness followed exactly the sources of the compres
 
 % THEORY
 %\input{include/Theory}
-\section{Theory}
-\subsection{Flow compressibility}
+\section{Methods}
 \subsection{Dynamical system}
-\subsubsection{Base model}
 It's important to explore the dynamical system without movement to contextualize the latter results.
 We begin with the mean-field model, which is described as follows:
 \begin{align}
     \frac{dN}{dT} & = I_N - k\mu \frac{N}{H_N + N} P - m_N N         \label{Original Nutrient} \\
-    \frac{dP}{dT} & = \mu \frac{N}{H_N + N} P - f_p \frac{P}{H_P + P}\label{Original Plankton}
+    \frac{dP}{dT} & = \mu \frac{N}{H_N + N} P - f_P \frac{P}{H_P + P}\label{Original Plankton}
 \end{align}
 Here, the variables N and P denote the nutrient concentration
 and phytoplankton density, which are functions of the actual
@@ -133,7 +131,7 @@ respectively.
         $\mu$      & 0.5     & day$^{-1}$            & 0.2-8.0 \cite{bowieates}, 0.3 \cite{deangelis1989effects}                    \\
         $k$        & 0.01    &                       & 0.0088-0.033 \cite{bowieates}, 0.02 \cite{deangelis1989effects}              \\
         $m_N$      & 0.015   & day$^{-1}$            & 0.005 \cite{deangelis1989effects}                                            \\
-        $f_p$      & 1.8, 2  & g.m$^2$.day$^{-1}$    & 0.045-13.8 \cite{bowieates}, 2.0 \cite{deangelis1989effects}                 \\
+        $f_P$      & 1.8, 2  & g.m$^2$.day$^{-1}$    & 0.045-13.8 \cite{bowieates}, 2.0 \cite{deangelis1989effects}                 \\
         $H_N$      & 0.005   & g/m$^2$               & 0.0005-0.08 \cite{bowieates}, 0.005 \cite{deangelis1989effects}              \\
         $H_P$      & 4       & g/m$^2$               & $\sqrt{60} \cite{deangelis1989effects}, \sqrt{6} \cite{amemiya2005lake}$     \\
         \hline
@@ -143,22 +141,145 @@ respectively.
 \end{table}
 
 It would be very beneficial to reduce the number of parameters, so we must introduce dimensionless time $t = \mu T$ and
-dimensionless variables $n = \dfrac{N}{H_N}$ and $p = \dfrac{P}{H_P}$
+dimensionless variables $n = \dfrac{N}{H_N}$ and $p = \dfrac{P}{H_P}$. Making these transformations, we can get a simplified system:
+\begin{align*}
+    \frac{dn}{dt} & = \frac{1}{\mu H_N} \frac{dN}{dT},                                                                     \\
+                  & = \frac{1}{\mu H_N} \left[I_N - k\mu \frac{H_N n}{H_N + H_N n} H_P p - m_N H_N n\right],               \\
+                  & = \frac{I_N}{\mu H_N} - \frac{k H_P}{H_N} \frac{n}{1 +  n} p - \frac{m_N}{\mu} n ,                     \\
+    \frac{dp}{dt} & = \frac{1}{\mu H_P} \frac{dP}{dT}                                                                      \\
+                  & =  \frac{1}{\mu H_P} \left[\mu \frac{H_N n}{H_N + H_N n} H_P p - f_P \frac{H_P p }{H_P + H_P p}\right] \\
+                  & = \frac{n}{1 +  n} p - \frac{f_P}{\mu H_P} \frac{p}{1 +  p}
+\end{align*}
+If we define the following parameters:
+\begin{align*}
+    \begin{matrix}
+        i_n = \dfrac{I_N}{\mu H_N}, & a = \dfrac{k H_P}{H_N}, & m_n = \dfrac{m_N}{\mu}, & f_p = \dfrac{f_P}{\mu H_P}
+    \end{matrix}
+\end{align*}
+They are all dimensionless and we finally get the simplified system:
+\begin{align}
+    \frac{dn}{dt} & = i_n - a \frac{n}{1 +  n} p - m_n n     \label{dndt}    \\
+    \frac{dp}{dt} & = \frac{n}{1 +  n} p - f_p \frac{p}{1 +  p} \label{dpdt}
+\end{align}
+System \eqref{dndt} - \eqref{dpdt} is the one that will be manipulated for the remainder of this work. Following the methodology in \cite{serizawa2008patchiness},
+two sets of the dimensionless parameters will be used with their respective values showcased in table \eqref{Dimensionless Parameters}.
+\begin{table}[h]
+    \centering
+    \begin{tabular}{cccc}
+        \hline
+        Parameter & Conversion              & Set I & Set II \\
+        \hline
+        $i_n$     & $I_N.\mu.H_N^{-1}$      & 0.9   & 1.8    \\
+        $a$       & $k.H_P.H_N^{-1}$        & 8.0   & 8.0    \\
+        $m_n$     & $m_N.\mu^{-1}$          & 0.03  & 0.03   \\
+        $f_p$     & $f_P.\mu^{-1}.H_P^{-1}$ & 0.9   & 1      \\
+        \hline
+    \end{tabular}
+    \caption{Parameter values in mathematical model \eqref{dndt} - \eqref{dpdt}}
+    \label{Dimensionless Parameters}
+\end{table}
 
-\subsubsection{Model with two spatial dimensions}
+
+
+\subsection{Model with two spatial dimensions}
+Turbulent stirring is a crucial factor in the creation of patchines patterns in aquatic ecosystems \cite{serizawa2008patchiness}.
+To simulate the effect of constant turbulent stirring over time in both the nutrient
+and plankton population, we must first define a stream function $\Psi(x,y)$ and derive a fluid velocity $\boldsymbol{\nu}(x, y)$. Given
+the fluid velocity, we will include the effects of diffusion and advection with the flow bymodifying the system in
+the following way:
+\begin{align}
+    \frac{\partial n}{\partial t} & = d\nabla^2n - \nabla\cdot(\boldsymbol{\nu} n) + i_n - a \frac{n}{1 +  n} p - m_n n \label{advection dndt}        \\
+    \frac{\partial p}{\partial t} & = d\nabla^2p - \nabla\cdot(\boldsymbol{\nu} p) + \frac{n}{1 +  n} p - f_p \frac{p}{1 +  p} \label{advection dpdt}
+\end{align}
+Where $\nabla  = \left(\dfrac{\partial }{\partial x}, \dfrac{\partial }{\partial y}\right)$, $\nabla^2  = \dfrac{\partial^2 }{\partial x^2} + \dfrac{\partial ^2}{\partial y^2}$ and $d$ is the
+diffussion coefficient.
+
+The domain of the simulations will be a $200m\times200m$, that is, a half length of each side of $L = 100m$ square and periodic boundary conditions
+were used throughout all the simulations. Diferent initial conditions were used for the system evolution, mainly:
+\begin{align}
+    n(x, y, 0) & = n_1\left(1 + A\sin \dfrac{\pi}{L} x\right) \\
+    p(x, y, 0) & = p_1\left(1 + A\sin \dfrac{\pi}{L} y\right)
+\end{align}
+where $n_1$ and $p_1$ denote the values of the components of the unstable fixed point $F_1$, which
+will be explained later, and A is a scaling factor for the initial distributions of $n$ and $p$.
+\subsubsection{Seeded-eddy velocity field}
+\subsubsection{Stochastic Gaussian velocity field}
+
 
 
 
 % METHODS
 %\input{include/Methods}
-\section{Methods}
-\subsection{Discrete operators}
-\subsection{Gaussian eddie model}
-\subsection{Stochastic Gaussian model}
+
 % RESULTS
 %\input{include/Results}
 \section{Results}
-\subsection{Gaussian eddie model}
+\subsection{Result replication}
+\subsubsection{Fixed points}
+To compute the fixed points of the system, we must first notice that $n = 0$ doesn't satisfy the fixed point condition so we must assume $n\ne 0$.
+\begin{itemize}
+    \item If $p = 0$, trivially $\dot{p}$ = 0 and we must solve $i_n - m_n n = 0$, which is satisfied with $n^* = \dfrac{i_n}{m_n}$ so $F_0 = \left(\dfrac{i_n}{m_n}, 0\right)$ is a fixed point.
+    \item If $p\ne 0$, we must first solve \eqref{dpdt}$ = 0$:
+          \begin{align*}
+              \frac{f_p}{1+ p^*} & = \frac{n^*}{n^*+1} \iff        \\
+              \frac{1+ p^*}{f_p} & = \frac{n^*+1}{n^*} \iff        \\
+              1+ p^*             & = f_p\frac{n^*+1}{n^*} \iff     \\
+              p^*                & = f_p\frac{n^*+1}{n^*} - 1 \iff \\
+              p^*                & = f_p + \frac{f_p}{n^*} - 1
+          \end{align*}
+          plugging this into equation \eqref{dndt} equal to zero:
+          \begin{align*}
+              0 & = i_n - a \dfrac{n^*}{n^*+1}p^* - m_n n^*                           \\
+                & =i_n - a f_p + a\dfrac{n^*}{n^*+1} - m_n n^*                        \\
+                & =i_n n^* + i_n -af_p n^* - af_p + an^* - m_n(n^*)^2 - m_n ^*n       \\
+                & = m_n (n^*)^2 + m_n n^* - a n^* + af_p n^* - i_n n^* + af_p - i_n   \\
+                & = m_n (n^*)^2 + \left[m_n - i_n + a(f_p - 1)\right]n^* + af_p - i_n
+          \end{align*}
+          With this condition we get:
+          \begin{align*}
+              n^*_{1,2} = \frac{i_n - m_n + a (1-f_p)\pm\sqrt{(m_n -i_n + a(f_p-1))^2 - 4m_n(af_p - i_n)}}{2m_n}
+          \end{align*}
+\end{itemize}
+With the above points we can conclude that the system has three fixed points:
+\begin{align*}
+    \begin{cases}
+        F_0 = \left(\dfrac{i_n}{m_n}, 0\right)                 \\
+        F_1 = \left(n_1^*, f_p + \dfrac{f_p}{n_1^*} - 1\right) \\
+        F_2 = \left(n_2^*, f_p + \dfrac{f_p}{n_2^*} - 1\right)
+    \end{cases}
+\end{align*}
+\subsubsection{Stability Analysis}
+Now we must classify these fixed points wth the help of the eigenvalues of the Jacobian of the system evaluated at each fixed point:
+\begin{align}
+    J =\left(\begin{matrix}
+                 -m_n - \dfrac{a p}{\left(1+n\right)^2} & -\dfrac{a n}{1 + n}                              \\
+                 \dfrac{p}{\left(1+n\right)^2}          & \dfrac{n}{1+n} - \dfrac{f_p}{\left(1+p\right)^2}
+             \end{matrix}\right)
+\end{align}
+A negative real part indicates a stable fixed point while a positive one
+indicates an unstable fixed point.
+
+Using the parameters in table \eqref{Dimensionless Parameters}, the values of the fixed points and
+their classification are summarized in table \eqref{Stability analysis}. Note that $F_2$ is unphysical for
+parameter set I and therefore it's not included in the table.
+\begin{table}[h]
+    \centering
+    \begin{tabular}{ccccccc}
+        \hline
+        Set & Fixed Point & $\left(n, p\right)$        & Eigenvalues     & Stability & Type          \\
+        \hline
+        I   & $F_0$       & $(30,0)$                   & 0.068, -0.03    & Unstable  & Saddle point  \\
+            & $F_1$       & $\left(4.07,0.121\right)$  & $0.01\pm0.156i$ & Unstable  & Unstable node \\
+        II  & $F_0$       & $(60,0)$                   & -0.016, -0.03   & Stable    & Attractor     \\
+            & $F_1$       & $\left(3.74,0.267\right)$  & $0.021\pm0.232$ & Unstable  & Unstable node \\
+            & $F_2$       & $\left(55.26,0.018\right)$ & $0.016,-.029$   & Unstable  & Saddle point  \\
+        \hline
+    \end{tabular}
+    \caption{Stability analysis results}
+    \label{Stability analysis}
+\end{table}
+
+\subsection{Seeded eddy model}
 \subsubsection{Incompressible Flow}
 \subsubsection{Compressible flow}
 
