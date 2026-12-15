@@ -186,7 +186,15 @@ two sets of the dimensionless parameters will be used with their respective valu
 \subsection{Incompressible flow}
 Turbulent stirring is a crucial factor in the creation of patchiness patterns in aquatic ecosystems \cite{serizawa2008patchiness}.
 To simulate the effect of constant turbulent stirring over time in both the nutrient
-and plankton population, we must first define a stream function $\Psi(x,y)$ and derive a fluid velocity $\boldsymbol{\nu}(x, y)$. To simulate the incompressible turbulent flow
+and plankton population, we must first define a stream function $\Psi(x,y)$ and derive a fluid velocity $\boldsymbol{\nu}(x, y)$.
+To create an incompressible
+flow's velocity field, we want the divergence to be zero at every point, so we can just take the curl of the stream function:
+\begin{align}
+    \boldsymbol{\nu} = (u, v) = \left(\dfrac{\partial \Psi}{\partial y}, -\dfrac{\partial \Psi}{\partial x}\right)
+\end{align}
+By construction, this has a divergence of zero at every point so the flow will be incompressible.
+
+To simulate the effect of incompressible turbulent flows in the system
 we used two different methodologies explained in the next subsections.
 \subsubsection{Seeded-eddy velocity field}
 The seeded-eddy model is the one used in \cite{serizawa2008patchiness} and it consists on the superimposotion
@@ -196,18 +204,13 @@ distributed in the square domain. For simplicity, we use a constant radius $r_0$
 essential difference in patchiness patterns if varying sizes are used. With all this in mind, the
 stream function used was the next one:
 \begin{align}
-    \Psi (x, y) & = s \sum_i \sigma_i exp\left\{-\dfrac{(x - x_i)^2 + (y - y_i)^2}{r_0^2}\right\} \label{general_eddy} \\
+    \Psi (x, y) & = s \sum_i \sigma_i exp\left\{-\dfrac{(x - x_i)^2 + (y - y_i)^2}{r_0^2}\right\}, \label{general_eddy} \\
     \sigma_i    & = \begin{cases}
-                        1 \text{, if $1  \leq i \leq 50$} \\
+                        1 \text{, if $1  \leq i \leq 50$}, \\
                         -1 \text{, $i > 50$}
                     \end{cases} \notag
 \end{align}
-The constant $s$ is chosen so that the maximum velocity is $\nu_{max} = 0.3$. To create an incompressible
-flow's velocity field, we want the divergence to be zero at every point, so we can just take the curl of the stream function:
-\begin{align}
-    \boldsymbol{\nu} = (u, v) = \left(\dfrac{\partial \Psi}{\partial y}, -\dfrac{\partial \Psi}{\partial x}\right)
-\end{align}
-By construction, this has a divergence of zero at every point so the flow will be incompressible. To ensure the
+The constant $s$ is chosen so that the maximum velocity is $\nu_{max} = 0.3$. To ensure the
 periodic boundary conditions for the velocity field, nine identical flows were created and positioned in a $3\times3$ square domain and the square in the center was the one used, as it will contain the
 contributions of the rest of the squares in the correct order (left bounday in contact with the right boundary because of the leftward square and so on with the right, upper, lower boundaries and corners).
 The contributions of the eddies away from the boundaries will be considered as negligible, but if there's any eddies near the boundaries
@@ -243,10 +246,70 @@ after many realisations of the flow. Let $\boldsymbol{r,r'}$ be points in the do
 \begin{align}
     \langle \Psi(\boldsymbol{r})\Psi(\boldsymbol{r'})\rangle = \frac{\eta^2u_0^2}{d(d-1)}\exp\left(-\dfrac{\left|\boldsymbol{r} - \boldsymbol{r'}\right|^2}{2\eta^2}\right)
 \end{align}
-where $\eta$ is the correlation length of the flow, $u_0$ is the characteristic velocity and $d$ is the dimension of the system. It also has the property that the correlation function of the velocity field is the laplacian of the correlation function of the stream function:
+where $\eta$ is the correlation length of the flow, $u_0$ is the characteristic velocity and $d$ is the dimension of the system. It also has the following relationship between the velocity field's correlation functions
+and the stream correlation functions:
 \begin{align}
-    \langle \boldsymbol{\nu}(\boldsymbol{r})\cdot\boldsymbol{\nu}(\boldsymbol{r'})\rangle = -\bigtriangleup_{\boldsymbol{r}}\langle \Psi(\boldsymbol{r})\Psi(\boldsymbol{r'})\rangle
+    \langle u(\boldsymbol{r})u(\boldsymbol{r'})\rangle & = \langle \partial_y\Psi(\boldsymbol{r})\partial_y\Psi(\boldsymbol{r'})\rangle = -\partial_y^2\langle \Psi(\boldsymbol{r})\Psi(\boldsymbol{r'})\rangle \\
+    \langle u(\boldsymbol{r})v(\boldsymbol{r'})\rangle & = \partial_x\partial_y\langle \Psi(\boldsymbol{r})\Psi(\boldsymbol{r'})\rangle                                                                         \\
+    \langle v(\boldsymbol{r})v(\boldsymbol{r'})\rangle & = -\partial_x^2\langle \Psi(\boldsymbol{r})\Psi(\boldsymbol{r'})\rangle
 \end{align}
+The stream function that fulfills these propoerties is the following:
+\begin{align}
+    \left(2\pi\right)^{d/4}\frac{\eta^{d/2 + 1}u_0}{\sqrt{V_d d(d-1)}}\sum_{\boldsymbol{k}}a_{\boldsymbol{k}}e^{i\boldsymbol{k}\cdot\boldsymbol{r} - \left|\boldsymbol{k}\right|^2\eta^2/4} \label{gaussian_flow},
+\end{align}
+where $\boldsymbol{k}$ is a wave vector, its components are of the form $2\pi\left(n_x/L_x, n_y/L_y\right)$ with $n_x, n_y$ integers
+and $-n_{max} \leq n_x, n_y \leq n_{max}$, $L_x, L_y$ the size of the domain in the $x$ and $y$ directions, respectively, $V_d = L_xL_y$ is the volume of the domain and $a_{\boldsymbol{k}}$ are independent complex Gaussian random
+variables with zero mean and unit variance, and such that $a_{-\boldsymbol{k}} = a_{\boldsymbol{k}}^*$ so that the stream function is real. The maximum wave number $n_{max}\thicksim 2L/\eta$ is chosen so that the Gaussian factor in \eqref{gaussian_flow} is very small.
+Finally, to obtain the correlation functions above we must have $L_x\gg \eta$ and $L_x\gg \eta$.
+
+The parameter $\eta$ is equivalent to the parameter $r_0$ in the seeded-eddy model, but the parameter $u_0$ has no equivalent in the previous model. To estimate the value we must use, we simulated 10000 realisations
+of the flow and calculated the spatial variance of each one to later average all of them and get a Monte Carlo estimator. After this process, we got a value of $u_0 \approx 0.365$, the convergence to this value is shown in figure \eqref{variance_estimation}.
+\begin{figure}[h]
+    \centering
+    \includegraphics[scale = 0.5]{../images/variance_estimation.pdf}
+    \caption{Convergence of the Monte Carlo estimator for the variance of the stochastic Gaussian flow. The red dashed line is the mean of all the estimations.}
+    \label{variance_estimation}
+\end{figure}
+With this value, we can simulate the stochastic Gaussian flow and get the same patchiness patterns as in the seeded-eddy model. In table \eqref{Gaussian flow parameters} we summarize the parameters used in the simulations.
+\begin{table}
+    \centering
+    \begin{tabular}{ccc}
+        \hline
+        Parameter & Meaning                 & Value \\
+        \hline
+        $\eta$    & Correlation length      & 10    \\
+        $u_0$     & Characteristic velocity & 0.365 \\
+        $n_{max}$ & Maximum wave number     & 20    \\
+        \hline
+    \end{tabular}
+    \caption{Parameters used in the stochastic Gaussian flow.}
+    \label{Gaussian flow parameters}
+\end{table}
+With these parameters, we can simulate the stochastic Gaussian flow and get the same patchiness patterns as in the seeded-eddy model. An example of the stream function and its respective velocities in the $x$ and $y$ directions is shown in figure \eqref{example_stochastic_gaussian_flow}.
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}{0.45\textwidth}
+        \includegraphics[scale = 0.5]{../images/u_compressible_eddy_flow.pdf}
+        \caption{}
+        \label{u_incompressible_gaussian_flow}
+    \end{subfigure}
+    \begin{subfigure}{0.45\textwidth}
+        \includegraphics[scale = 0.5]{../images/v_compressible_eddy_flow.pdf}
+        \caption{}
+        \label{v_incompressible_gaussian_flow}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \includegraphics[scale = 0.5]{../images/compressible_eddy_flow.pdf}
+        \caption{}
+        \label{incompressible_gaussian_flow}
+    \end{subfigure}
+    \caption{Example components of an incompressible flow with the stochastic gaussian model.
+        \eqref{u_incompressible_eddie_flow} and \eqref{v_incompressible_eddie_flow} are the
+        horizontal and vertical velocities of the flow, respectively and \eqref{incompressible_eddie_flow}
+        is the stream function $\Psi$}
+    \label{example_stochastic_gaussian_flow}
+\end{figure}
 \subsection{Compressible flow}
 A compressible flow is one that has a non-zero divergence at some points in the domain. It is usually respresented by an
 incompressible part and a compressible part, so to simulate it we must generate two stream functions $\psi$ and $\phi$,
