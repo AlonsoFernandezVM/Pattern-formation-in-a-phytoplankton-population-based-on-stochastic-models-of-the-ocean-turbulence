@@ -12,6 +12,7 @@
 \usepackage{calc} % To reset the counter in the document after title page
 \usepackage{tikz}
 \usepackage{tabularx}
+\usepackage{subcaption}
 
 \hypersetup{ 	
 pdfsubject = {},
@@ -44,10 +45,11 @@ pdfauthor = {Fernández Villanueva Meda, Alonso}
 
 % Nomenclature
 \newpage
-%\section{Nomenclature}
-%\begin{itemize}
-%    \item $\nabla  = \left(\frac{\partial }{\partial x}, \frac{\partial }{\partial y}\right)$
-%\end{itemize}
+\section{Nomenclature}
+\begin{itemize}
+    \item $\nabla  = \left(\dfrac{\partial }{\partial x}, \dfrac{\partial }{\partial y}\right)$
+    \item $\bigtriangleup = \dfrac{\partial^2 }{\partial x^2} + \dfrac{\partial^2 }{\partial y^2}$
+\end{itemize}
 %\input{include/frontmatter/Nomenclature}
 
 % TABLE OF CONTENTS
@@ -181,17 +183,117 @@ two sets of the dimensionless parameters will be used with their respective valu
 
 
 
-\subsection{Model with two spatial dimensions}
-Turbulent stirring is a crucial factor in the creation of patchines patterns in aquatic ecosystems \cite{serizawa2008patchiness}.
+\subsection{Incompressible flow}
+Turbulent stirring is a crucial factor in the creation of patchiness patterns in aquatic ecosystems \cite{serizawa2008patchiness}.
 To simulate the effect of constant turbulent stirring over time in both the nutrient
-and plankton population, we must first define a stream function $\Psi(x,y)$ and derive a fluid velocity $\boldsymbol{\nu}(x, y)$. Given
-the fluid velocity, we will include the effects of diffusion and advection with the flow bymodifying the system in
+and plankton population, we must first define a stream function $\Psi(x,y)$ and derive a fluid velocity $\boldsymbol{\nu}(x, y)$. To simulate the incompressible turbulent flow
+we used two different methodologies explained in the next subsections.
+\subsubsection{Seeded-eddy velocity field}
+The seeded-eddy model is the one used in \cite{serizawa2008patchiness} and it consists on the superimposotion
+of 100 eddies, half of them rotating clockwise and the other half counter-clockwise. To
+recreate this effect, the center of each eddy $(x_i, y_i)$ is randomly and uniformly
+distributed in the square domain. For simplicity, we use a constant radius $r_0$ for all eddies, as there is no
+essential difference in patchiness patterns if varying sizes are used. With all this in mind, the
+stream function used was the next one:
+\begin{align}
+    \Psi (x, y) & = s \sum_i \sigma_i exp\left\{-\dfrac{(x - x_i)^2 + (y - y_i)^2}{r_0^2}\right\} \label{general_eddy} \\
+    \sigma_i    & = \begin{cases}
+                        1 \text{, if $1  \leq i \leq 50$} \\
+                        -1 \text{, $i > 50$}
+                    \end{cases} \notag
+\end{align}
+The constant $s$ is chosen so that the maximum velocity is $\nu_{max} = 0.3$. To create an incompressible
+flow's velocity field, we want the divergence to be zero at every point, so we can just take the curl of the stream function:
+\begin{align}
+    \boldsymbol{\nu} = (u, v) = \left(\dfrac{\partial \Psi}{\partial y}, -\dfrac{\partial \Psi}{\partial x}\right)
+\end{align}
+By construction, this has a divergence of zero at every point so the flow will be incompressible. To ensure the
+periodic boundary conditions for the velocity field, nine identical flows were created and positioned in a $3\times3$ square domain and the square in the center was the one used, as it will contain the
+contributions of the rest of the squares in the correct order (left bounday in contact with the right boundary because of the leftward square and so on with the right, upper, lower boundaries and corners).
+The contributions of the eddies away from the boundaries will be considered as negligible, but if there's any eddies near the boundaries
+this will ensure that their contribution at the opposite boundary is taken into account.
+An example of the stream function and its respective velocities in the $x$ and $y$ directions is shown in figure \eqref{example_incompressible_flow}.
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}{0.45\textwidth}
+        \includegraphics[scale = 0.5]{../images/u_compressible_eddy_flow.pdf}
+        \caption{}
+        \label{u_incompressible_eddie_flow}
+    \end{subfigure}
+    \begin{subfigure}{0.45\textwidth}
+        \includegraphics[scale = 0.5]{../images/v_compressible_eddy_flow.pdf}
+        \caption{}
+        \label{v_incompressible_eddie_flow}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\textwidth}
+        \includegraphics[scale = 0.5]{../images/compressible_eddy_flow.pdf}
+        \caption{}
+        \label{incompressible_eddie_flow}
+    \end{subfigure}
+    \caption{Example components of an incompressible flow with the seeded-eddy model.
+        \eqref{u_incompressible_eddie_flow} and \eqref{v_incompressible_eddie_flow} are the
+        horizontal and vertical velocities of the flow, respectively and \eqref{incompressible_eddie_flow}
+        is the stream function $\Psi$}
+    \label{example_incompressible_flow}
+\end{figure}
+\subsubsection{Stochastic Gaussian velocity field}
+One of the main disadvantages of the seeded-eddy model is that it is hard to determine how many eddies are needed to create a realistic flow. To solve this problem, we implemented the stochastic smooth flow described in \cite{bec2024statistical}. This flow is defined by a stream function $\Psi$ that is a Gaussian random field with known positional gaussian correlation functions
+after many realisations of the flow. Let $\boldsymbol{r,r'}$ be points in the domain, then::
+\begin{align}
+    \langle \Psi(\boldsymbol{r})\Psi(\boldsymbol{r'})\rangle = \frac{\eta^2u_0^2}{d(d-1)}\exp\left(-\dfrac{\left|\boldsymbol{r} - \boldsymbol{r'}\right|^2}{2\eta^2}\right)
+\end{align}
+where $\eta$ is the correlation length of the flow, $u_0$ is the characteristic velocity and $d$ is the dimension of the system. It also has the property that the correlation function of the velocity field is the laplacian of the correlation function of the stream function:
+\begin{align}
+    \langle \boldsymbol{\nu}(\boldsymbol{r})\cdot\boldsymbol{\nu}(\boldsymbol{r'})\rangle = -\bigtriangleup_{\boldsymbol{r}}\langle \Psi(\boldsymbol{r})\Psi(\boldsymbol{r'})\rangle
+\end{align}
+\subsection{Compressible flow}
+A compressible flow is one that has a non-zero divergence at some points in the domain. It is usually respresented by an
+incompressible part and a compressible part, so to simulate it we must generate two stream functions $\psi$ and $\phi$,
+which will be the incompressible and compressible parts of the flow. Then, the velocity field
+$(u, v)$ will be given by:
+\begin{align}
+    (u, v) = \dfrac{\nabla\times\psi + \beta\nabla\phi}{\sqrt{1 + \beta^2}} = \dfrac{1}{\sqrt{1 + \beta^2}}
+    \left(
+    \beta\dfrac{\partial \phi}{\partial x} + \dfrac{\partial \psi}{\partial y},
+    \beta\dfrac{\partial \phi}{\partial y} - \dfrac{\partial \psi}{\partial x}
+    \right)
+\end{align}
+Here, $\beta$ works as a compressibility parameter. Note that with this definition of the flow, the divergence will not be zero
+everywhere but will depend on the laplacian of the system:
+\begin{align}
+    \nabla\cdot (u, v) & = \nabla\cdot\dfrac{\nabla\times\psi + \beta\nabla\phi}{\sqrt{1 + \beta^2}}         \notag                       \\
+                       & = \dfrac{1}{\sqrt{1 + \beta^2}} \left(\nabla\cdot(\nabla\times\psi) + \nabla\cdot(\beta\nabla\phi)\right) \notag \\
+                       & = \dfrac{\beta}{\sqrt{1 + \beta^2}}\bigtriangleup \phi
+\end{align}
+In this case it will be advantageous to define the matrix $\mathbb{A}$ as the gradient of the velocity field:
+\begin{align}
+    \mathbb{A} = \nabla(u, v) = \dfrac{1}{\sqrt{1 + \beta^2}}
+    \begin{pmatrix}
+        \beta\dfrac{\partial^2 \phi}{\partial x^2} + \dfrac{\partial^2 \psi}{\partial x\partial y} & \beta\dfrac{\partial^2 \phi}{\partial x\partial y} + \dfrac{\partial^2 \psi}{\partial y^2} \\
+        \beta\dfrac{\partial^2 \phi}{\partial x\partial y} - \dfrac{\partial^2 \psi}{\partial x^2} & \beta\dfrac{\partial^2 \phi}{\partial y^2} - \dfrac{\partial^2 \psi}{\partial x\partial y}
+    \end{pmatrix}
+    \label{A}
+\end{align}
+Note that by defining this matrix, we can express the divergence of the flow as its trace:
+\begin{align}
+    Tr\mathbb{A} = \dfrac{\beta}{\sqrt{1 + \beta^2}}\bigtriangleup \phi = \nabla\cdot (u, v) \label{TrA}
+\end{align}
+which will be useful for later sections and when implementing the code.
+\subsubsection{Seeded-eddy velocity field}
+To simulate a compressible flow with the seeded-eddy model, we will use the same stream function $\psi$ as in the incompressible case and we will define a new stream function $\phi$ for the compressible part of the flow. Then,
+we must normalize the flow with a constant $s$ in the same way as in the incompressible case een in equation \eqref{general_eddy}, so that the maximum velocity is $\nu_{max} = 0.3$. An example of the stream functions and their respective velocities in the $x$ and $y$ directions is shown in figure \eqref{example_compressible_flow}.
+\subsubsection{Stochastic Gaussian velocity field}
+
+\subsection{Reaction-advection-diffusion equations}
+Given
+the fluid velocity, we will include the effects of diffusion and advection with the flow by modifying the system in
 the following way:
 \begin{align}
-    \frac{\partial n}{\partial t} & = d\nabla^2n - \nabla\cdot(\boldsymbol{\nu} n) + i_n - a \frac{n}{1 +  n} p - m_n n \label{advection dndt}        \\
-    \frac{\partial p}{\partial t} & = d\nabla^2p - \nabla\cdot(\boldsymbol{\nu} p) + \frac{n}{1 +  n} p - f_p \frac{p}{1 +  p} \label{advection dpdt}
+    \frac{\partial n}{\partial t} & = d\bigtriangleup n - \nabla\cdot(\boldsymbol{\nu} n) + i_n - a \frac{n}{1 +  n} p - m_n n \label{advection dndt}        \\
+    \frac{\partial p}{\partial t} & = d\bigtriangleup p - \nabla\cdot(\boldsymbol{\nu} p) + \frac{n}{1 +  n} p - f_p \frac{p}{1 +  p} \label{advection dpdt}
 \end{align}
-Where $\nabla  = \left(\dfrac{\partial }{\partial x}, \dfrac{\partial }{\partial y}\right)$, $\nabla^2  = \dfrac{\partial^2 }{\partial x^2} + \dfrac{\partial ^2}{\partial y^2}$ and $d$ is the
+Where $\nabla  = \left(\dfrac{\partial }{\partial x}, \dfrac{\partial }{\partial y}\right)$, $\bigtriangleup   = \dfrac{\partial^2 }{\partial x^2} + \dfrac{\partial ^2}{\partial y^2}$ and $d$ is the
 diffussion coefficient.
 
 The domain of the simulations will be a $200m\times200m$, that is, a half length of each side of $L = 100m$ square and periodic boundary conditions
@@ -201,12 +303,55 @@ were used throughout all the simulations. Diferent initial conditions were used 
     p(x, y, 0) & = p_1\left(1 + A\sin \dfrac{\pi}{L} y\right)
 \end{align}
 where $n_1$ and $p_1$ denote the values of the components of the unstable fixed point $F_1$, which
-will be explained later, and A is a scaling factor for the initial distributions of $n$ and $p$.
-\subsubsection{Seeded-eddy velocity field}
-\subsubsection{Stochastic Gaussian velocity field}
+will be explained later, and A is a scaling factor for the initial distributions of $n$ and $p$. These conditions are used to
+ensure continuity of both the distributions and their first-order derivatives at the boundaries. In addition to this,
+the gradient of the two components are perpendicular to each other. These conditions were used in hand with
+periodic boundary conditions to simulate as if the domain was a patch of sea away from the coast. The values used in the simulations are summarised in table \eqref{System parameters}.
+\begin{table}[h]
+    \centering
+    \begin{tabular}{ccc}
+        \hline
+        Parameter   & Meaning                                                 & Value \\
+        \hline
+        $d$         & Diffusion coefficient                                   & 0.04  \\
+        $\nu_{max}$ & Maximum velocity                                        & 0.3   \\
+        $L$         & Half length of square domain side                       & 100   \\
+        $A$         & Scaling factor for initial distributions of $n$ and $p$ & 1     \\
+        \hline
+    \end{tabular}
+    \caption{Reaction-advection-difussion equations parameters.}
+    \label{System parameters}
+\end{table}
+\subsubsection{Reaction-advection-diffusion equations for a compressible flow}
+With the inclusion of a compressible flow, we can simulate better what happens in nature with the
+presence of sinks and sources. We can take advantage of this and change the system in a way that reflects this
+qualitative behaviour, where the input of nutrient to the system only happens at sources independently of if there
+is already nutrient in that particular point and proportional to the divergence of the flow, and the nutrient
+goes out of the system at the sinks, proportional to how much nutrient there is at the moment and to the divergence of the flow. To reflect these qualitative changes
+in the system, we modified equation \eqref{advection dndt} in the following way:
+\begin{align}
+    \frac{\partial n}{\partial t} = d\nabla^2n & - \nabla\cdot(\boldsymbol{\nu} n) - a \frac{n}{1 +  n} p - m_n n                           \notag          \\
+                                               & + i_n'\Theta(Tr\mathbb{A})Tr\mathbb{A} + i_n''\Theta(-Tr\mathbb{A})Tr\mathbb{A}n \label{non constant dndt}
+\end{align}
+Where $\Theta(x)$ is the heaviside function and $Tr\mathbb{A}$ is defined as in equation \eqref{TrA}.
 
-
-
+Now two different parameters emerge: $i_n'$ and $i_n''$. To have a comparable system to the incompressible case, we must ensure that the total nutrient input is the same in both cases. One way to do this is to set the parameters so that the system with no plankton
+population and no movement has the same average nutrient equilibrium as the incompressible case. In this case, the system is reduced to:
+\begin{align}
+    \frac{\partial n}{\partial t} = i_n'\Theta(Tr\mathbb{A})Tr\mathbb{A} + i_n''\Theta(-Tr\mathbb{A})Tr\mathbb{A}n - m_n n
+\end{align}
+And the equilibrium we're tryin to match is the one in the $F_0$ case, which is $n^* = \dfrac{i_n}{m_n}$. First we can get the equilibrium of this reduced version of the system:
+\begin{align}
+    i_n''\Theta(-Tr\mathbb{A})Tr\mathbb{A}n - m_n n            & = -i_n'\Theta(Tr\mathbb{A})Tr\mathbb{A}   \notag \iff                                        \\
+    \left(i_n''\Theta(-Tr\mathbb{A})Tr\mathbb{A} - m_n\right)n & = -i_n'\Theta(Tr\mathbb{A})Tr\mathbb{A}\notag\iff                                            \\
+    n^*                                                        & = \frac{-i_n'\Theta(Tr\mathbb{A})Tr\mathbb{A}}{i_n''\Theta(-Tr\mathbb{A})Tr\mathbb{A} - m_n}
+\end{align}
+Note that when $Tr\mathbb{A} > 0$, the equilibrium is $n^* = \dfrac{-i_n' Tr\mathbb{A}}{- m_n} = \dfrac{i_n'}{m_n}Tr\mathbb{A}$ and when $Tr\mathbb{A} < 0$, the equilibrium is $n^* = \dfrac{0}{i_n''Tr\mathbb{A} - m_n} = 0$,
+which simplifies to $n^* = \dfrac{i_n'}{m_n}Tr\mathbb{A}\Theta(Tr\mathbb{A})$. Now we can get the average of this equilibrium over the whole domain and set it equal to the equilibrium of the incompressible case:
+\begin{align*}
+    \frac{i_n}{m_n} & = \frac{i_n'}{m_n}\langle Tr\mathbb{A}\Theta(Tr\mathbb{A})\rangle \iff \\
+    i_n'            & = \frac{i_n}{\langle Tr\mathbb{A}\Theta(Tr\mathbb{A})\rangle}
+\end{align*}
 
 % METHODS
 %\input{include/Methods}
@@ -272,20 +417,20 @@ parameter set I and therefore it's not included in the table.
             & $F_1$       & $\left(4.07,0.121\right)$  & $0.01\pm0.156i$ & Unstable  & Unstable node \\
         II  & $F_0$       & $(60,0)$                   & -0.016, -0.03   & Stable    & Attractor     \\
             & $F_1$       & $\left(3.74,0.267\right)$  & $0.021\pm0.232$ & Unstable  & Unstable node \\
-            & $F_2$       & $\left(55.26,0.018\right)$ & $0.016,-.029$   & Unstable  & Saddle point  \\
+            & $F_2$       & $\left(55.26,0.018\right)$ & $0.016,-0.029$  & Unstable  & Saddle point  \\
         \hline
     \end{tabular}
     \caption{Stability analysis results}
     \label{Stability analysis}
 \end{table}
 
-\subsection{Seeded eddy model}
-\subsubsection{Incompressible Flow}
-\subsubsection{Compressible flow}
+\subsection{Incompressible Flow}
+\subsubsection{Seeded eddy model}
+\subsubsection{Stochastic Gaussian model}
+\subsection{Compressible flow}
+\subsubsection{Seeded eddy model}
+\subsubsection{Stochastic Gaussian model}
 
-\subsection{Stochastic Gaussian model}
-\subsubsection{Incompressible Flow}
-\subsubsection{Compressible flow}
 % CONCLUSION
 %\input{include/Conclusion}
 \section{Conclussions and Outlook}
