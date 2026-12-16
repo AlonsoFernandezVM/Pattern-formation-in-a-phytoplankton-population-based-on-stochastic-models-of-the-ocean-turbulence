@@ -434,7 +434,7 @@ which simplifies to $n^* = \dfrac{i_n'}{m_n}Tr\mathbb{A}\Theta(Tr\mathbb{A})$. N
 %\input{include/Results}
 \newpage
 \section{Results}
-\subsection{Result replication}
+\subsection{Dynamical system}
 \subsubsection{Fixed points}
 To compute the fixed points of the system, we must first notice that $n = 0$ doesn't satisfy the fixed point condition so we must assume $n\ne 0$.
 \begin{itemize}
@@ -499,9 +499,40 @@ parameter set I and therefore it's not included in the table.
     \label{Stability analysis}
 \end{table}
 
+The system under these sets of parameters also presents limit cycles, this is important as there is already oscilatory behavior in the system since
+before including the spatial movement components. The limit cycles are showcased in figure \eqref{limit_cycles}.
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}{0.45\textwidth}
+        \includegraphics[scale = 0.5]{../images/limit_cycle_I.pdf}
+        \caption{}
+        \label{limit_cycle_I}
+    \end{subfigure}
+    \begin{subfigure}{0.45\textwidth}
+        \includegraphics[scale = 0.5]{../images/limit_cycle_II.pdf}
+        \caption{}
+        \label{limit_cycle_II}
+    \end{subfigure}
+    \caption{Limit cycles in system \eqref{dndt}-\eqref{dpdt}. Figure \eqref{limit_cycle_I} is
+        for parameter set I in table \eqref{Dimensionless Parameters} and \eqref{limit_cycle_II} is for parameter set II on the same
+        table.}
+    \label{limit_cycles}
+\end{figure}
+
 \subsection{Incompressible Flow}
-Patchiness patterns were succesfully recreated with both the seeded-eddy model and the stochastic Gaussian model.
+Patchiness patterns were succesfully recreated with both the seeded-eddy model and the stochastic Gaussian model. This section is mainly result replication
+for results in \cite{serizawa2008patchiness}, except for the gaussian random flow results.
 \subsubsection{Seeded eddy model}
+Patchiness patterns were successfully replicated with the seeded-eddy model. The results are not exactly the same as in
+\cite{serizawa2008patchiness} but that can be attributed to a different seed being used, but the results show the
+same qualitative properties of patchiness patterns.
+\begin{figure}[h]
+    \centering
+    \includegraphics[]{../images/incompressible_eddy_results.pdf}
+    \caption{Time evolution of the plankton concentration in system \eqref{advection dndt}-\eqref{advection dpdt} with a seeded-eddy incompressible flow.
+        (a) is for $t = 0$, (b) for $t = 135$, (c) for $t = 144$, (d) for $t = 156$,
+        (e) for $t = 168$ and (f) for $t = 180$.}
+\end{figure}
 \subsubsection{Stochastic Gaussian model}
 \subsection{Compressible flow}
 \subsubsection{Seeded eddy model}
