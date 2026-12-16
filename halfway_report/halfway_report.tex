@@ -105,6 +105,7 @@ observation was made, the patchiness followed exactly the sources of the compres
 
 % THEORY
 %\input{include/Theory}
+\newpage
 \section{Methods}
 \subsection{Dynamical system}
 It's important to explore the dynamical system without movement to contextualize the latter results.
@@ -244,14 +245,14 @@ An example of the stream function and its respective velocities in the $x$ and $
 One of the main disadvantages of the seeded-eddy model is that it is hard to determine how many eddies are needed to create a realistic flow. To solve this problem, we implemented the stochastic smooth flow described in \cite{bec2024statistical}. This flow is defined by a stream function $\Psi$ that is a Gaussian random field with known positional gaussian correlation functions
 after many realisations of the flow. Let $\boldsymbol{r,r'}$ be points in the domain, then::
 \begin{align}
-    \langle \Psi(\boldsymbol{r})\Psi(\boldsymbol{r'})\rangle = \frac{\eta^2u_0^2}{d(d-1)}\exp\left(-\dfrac{\left|\boldsymbol{r} - \boldsymbol{r'}\right|^2}{2\eta^2}\right)
+    \langle \Psi(\boldsymbol{r})\Psi(\boldsymbol{r'})\rangle = \frac{\eta^2u_0^2}{d(d-1)}\exp\left(-\dfrac{\left|\boldsymbol{r} - \boldsymbol{r'}\right|^2}{2\eta^2}\right) \label{real_space_correlation}
 \end{align}
 where $\eta$ is the correlation length of the flow, $u_0$ is the characteristic velocity and $d$ is the dimension of the system. It also has the following relationship between the velocity field's correlation functions
 and the stream correlation functions:
 \begin{align}
-    \langle u(\boldsymbol{r})u(\boldsymbol{r'})\rangle & = \langle \partial_y\Psi(\boldsymbol{r})\partial_y\Psi(\boldsymbol{r'})\rangle = -\partial_y^2\langle \Psi(\boldsymbol{r})\Psi(\boldsymbol{r'})\rangle \\
-    \langle u(\boldsymbol{r})v(\boldsymbol{r'})\rangle & = \partial_x\partial_y\langle \Psi(\boldsymbol{r})\Psi(\boldsymbol{r'})\rangle                                                                         \\
-    \langle v(\boldsymbol{r})v(\boldsymbol{r'})\rangle & = -\partial_x^2\langle \Psi(\boldsymbol{r})\Psi(\boldsymbol{r'})\rangle
+    \langle u(\boldsymbol{r})u(\boldsymbol{r'})\rangle & = \langle \partial_y\Psi(\boldsymbol{r})\partial_y\Psi(\boldsymbol{r'})\rangle = -\partial_y^2\langle \Psi(\boldsymbol{r})\Psi(\boldsymbol{r'})\rangle  \label{real_space_correlation_uu} \\
+    \langle u(\boldsymbol{r})v(\boldsymbol{r'})\rangle & = \partial_x\partial_y\langle \Psi(\boldsymbol{r})\Psi(\boldsymbol{r'})\rangle     \label{real_space_correlation_uv}                                                                      \\
+    \langle v(\boldsymbol{r})v(\boldsymbol{r'})\rangle & = -\partial_x^2\langle \Psi(\boldsymbol{r})\Psi(\boldsymbol{r'})\rangle \label{real_space_correlation_vv}
 \end{align}
 The stream function that fulfills these propoerties is the following:
 \begin{align}
@@ -285,22 +286,22 @@ With this value, we can simulate the stochastic Gaussian flow and get the same p
     \caption{Parameters used in the stochastic Gaussian flow.}
     \label{Gaussian flow parameters}
 \end{table}
-With these parameters, we can simulate the stochastic Gaussian flow and get the same patchiness patterns as in the seeded-eddy model. An example of the stream function and its respective velocities in the $x$ and $y$ directions is shown in figure \eqref{example_stochastic_gaussian_flow}.
+With these parameters, we can simulate the stochastic Gaussian flow and see if we can get the same patchiness patterns as in the seeded-eddy model. An example of the stream function and its respective velocities in the $x$ and $y$ directions is shown in figure \eqref{example_stochastic_gaussian_flow}.
 \begin{figure}[h]
     \centering
     \begin{subfigure}{0.45\textwidth}
-        \includegraphics[scale = 0.5]{../images/u_compressible_eddy_flow.pdf}
+        \includegraphics[scale = 0.5]{../images/u_compressible_random_flow.pdf}
         \caption{}
         \label{u_incompressible_gaussian_flow}
     \end{subfigure}
     \begin{subfigure}{0.45\textwidth}
-        \includegraphics[scale = 0.5]{../images/v_compressible_eddy_flow.pdf}
+        \includegraphics[scale = 0.5]{../images/v_compressible_random_flow.pdf}
         \caption{}
         \label{v_incompressible_gaussian_flow}
     \end{subfigure}
     \hfill
     \begin{subfigure}{0.45\textwidth}
-        \includegraphics[scale = 0.5]{../images/compressible_eddy_flow.pdf}
+        \includegraphics[scale = 0.5]{../images/compressible_random_flow.pdf}
         \caption{}
         \label{incompressible_gaussian_flow}
     \end{subfigure}
@@ -310,10 +311,20 @@ With these parameters, we can simulate the stochastic Gaussian flow and get the 
         is the stream function $\Psi$}
     \label{example_stochastic_gaussian_flow}
 \end{figure}
+As mentiones above, part of the importance of the stochastic gaussian flow comes from the sptial correlation functions, so we verified that
+the correlation functions of the flow generated with the parameters in table \eqref{Gaussian flow parameters} are the same as the one shown in equation \eqref{real_space_correlation}. To do this, 6000 realizations of the flow were generated
+and the correlation of the entire grid to the point in the middle was estimated with a Monte Carlo estimation. The results are shown in figure \eqref{correlation_functions}.
+\begin{figure}[h]
+    \centering
+    \includegraphics{../images/correlation_estimation.pdf}
+    \caption{Correlation to the point in the middle of the stochastic gaussian flow \eqref{gaussian_flow}. The left image is the estimated correlation, the right one
+        is the theoretical correlation.}
+    \label{correlation_functions}
+\end{figure}
 \subsection{Compressible flow}
-A compressible flow is one that has a non-zero divergence at some points in the domain. It is usually respresented by an
+A compressible flow is one that has a non-zero divergence at some points in the domain. It is usually respresented by the sum of an
 incompressible part and a compressible part, so to simulate it we must generate two stream functions $\psi$ and $\phi$,
-which will be the incompressible and compressible parts of the flow. Then, the velocity field
+which will be the incompressible and compressible parts of the flow. Then, the velocity t of the field
 $(u, v)$ will be given by:
 \begin{align}
     (u, v) = \dfrac{\nabla\times\psi + \beta\nabla\phi}{\sqrt{1 + \beta^2}} = \dfrac{1}{\sqrt{1 + \beta^2}}
@@ -421,6 +432,7 @@ which simplifies to $n^* = \dfrac{i_n'}{m_n}Tr\mathbb{A}\Theta(Tr\mathbb{A})$. N
 
 % RESULTS
 %\input{include/Results}
+\newpage
 \section{Results}
 \subsection{Result replication}
 \subsubsection{Fixed points}
@@ -488,6 +500,7 @@ parameter set I and therefore it's not included in the table.
 \end{table}
 
 \subsection{Incompressible Flow}
+Patchiness patterns were succesfully recreated with both the seeded-eddy model and the stochastic Gaussian model.
 \subsubsection{Seeded eddy model}
 \subsubsection{Stochastic Gaussian model}
 \subsection{Compressible flow}
@@ -496,8 +509,20 @@ parameter set I and therefore it's not included in the table.
 
 % CONCLUSION
 %\input{include/Conclusion}
+\newpage
 \section{Conclussions and Outlook}
+Patchiness patterns were succesfully recreated with incompressible flows with both the seeded-eddy model and the stochastic Gaussian model. The seeded-eddy model is more intuitive and easier to implement, but it has some disadvantages. One of them is that it is hard to determine how many eddies are needed to create a realistic flow.
+The stochastic Gaussian model solves this problem by defining a stream function that is a Gaussian random field with known positional gaussian correlation functions after many realisations of the flow. This allows us to generate a flow with the desired statistical properties without having to worry about the number of eddies.
 
+The transition to compressible flows was successfully implemented but patchiness patterns were not recreated under this regime. This is due to
+the fact that the nutrient input is only at the sources and the outflux of nutrient is too harsh so that
+the nutrient can only exist around the sources, and therefore only the plankton as well, forming patterns that perfectly follow the sources of the compressible flow. Relaxing the nutrient outflux
+has been tried and failed to modify this behavior qualitatively, so other solutions must be explored.
+
+Going forward there are several avenues to exlore. One is to simulate a time dependent flow, prticularly in the compressible flow
+this can be a possible solution to the plaknton sticking to the sources, since they will be ever changing. Another possible avenue to explore is
+to vary the value of different parameters to explore if different regions of the phase space end up with patchiness patterns. Another
+possibility is to explore the effects of reflecting boundary conditions, to recreate a sort of pool-like effect on the domain.
 % REFERENCES / BIBLIOGRAPHY
 \cleardoublepage
 \nocite{*}
