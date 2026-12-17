@@ -264,7 +264,7 @@ variables with zero mean and unit variance, and such that $a_{-\boldsymbol{k}} =
 Finally, to obtain the correlation functions above we must have $L_x\gg \eta$ and $L_x\gg \eta$.
 
 The parameter $\eta$ is equivalent to the parameter $r_0$ in the seeded-eddy model, but the parameter $u_0$ has no equivalent in the previous model. To estimate the value we must use, we simulated 10000 realisations
-of the flow and calculated the spatial variance of each one to later average all of them and get a Monte Carlo estimator. After this process, we got a value of $u_0 \approx 0.365$, the convergence to this value is shown in figure \eqref{variance_estimation}.
+of the flow and calculated the spatial variance of each one to later average all of them and get a Monte Carlo estimator. After this process, we got a value of $u_0^2 \approx 0.365$, the convergence to this value is shown in figure \eqref{variance_estimation}.
 \begin{figure}[h]
     \centering
     \includegraphics[scale = 0.5]{../images/variance_estimation.pdf}
@@ -276,11 +276,11 @@ With this value, we can simulate the stochastic Gaussian flow and get the same p
     \centering
     \begin{tabular}{ccc}
         \hline
-        Parameter & Meaning                 & Value \\
+        Parameter & Meaning                 & Value          \\
         \hline
-        $\eta$    & Correlation length      & 10    \\
-        $u_0$     & Characteristic velocity & 0.365 \\
-        $n_{max}$ & Maximum wave number     & 20    \\
+        $\eta$    & Correlation length      & 10             \\
+        $u_0$     & Characteristic velocity & $\sqrt{0.365}$ \\
+        $n_{max}$ & Maximum wave number     & 20             \\
         \hline
     \end{tabular}
     \caption{Parameters used in the stochastic Gaussian flow.}
@@ -312,7 +312,7 @@ With these parameters, we can simulate the stochastic Gaussian flow and see if w
     \label{example_stochastic_gaussian_flow}
 \end{figure}
 As mentiones above, part of the importance of the stochastic gaussian flow comes from the sptial correlation functions, so we verified that
-the correlation functions of the flow generated with the parameters in table \eqref{Gaussian flow parameters} are the same as the one shown in equation \eqref{real_space_correlation}. To do this, 6000 realizations of the flow were generated
+the correlation functions of the flow generated with the parameters in table \eqref{Gaussian flow parameters} are the same as the one shown in equation \eqref{real_space_correlation}. To do this, 10000 realizations of the flow were generated
 and the correlation of the entire grid to the point in the middle was estimated with a Monte Carlo estimation. The results are shown in figure \eqref{correlation_functions}.
 \begin{figure}[h]
     \centering
@@ -370,11 +370,16 @@ the following way:
 Where $\nabla  = \left(\dfrac{\partial }{\partial x}, \dfrac{\partial }{\partial y}\right)$, $\bigtriangleup   = \dfrac{\partial^2 }{\partial x^2} + \dfrac{\partial ^2}{\partial y^2}$ and $d$ is the
 diffussion coefficient.
 
+Here both the laplacian terms and the divergence terms were estimated using the fourth and second order approximations, respectively.
+Particuarly the divergence term proved to be problematic, as the patchiness patterns were boxy and not as smooth as desired. To solve this,
+a semi-lagrangian tendency term was used instead such as in \cite{atharva2025project}, which for each point in the domain, the tendency of its neighboring
+points in the flow was included. The function \emph{map\_coordinates} from \emph{scipy.ndimage} was used.
+
 The domain of the simulations will be a $200m\times200m$, that is, a half length of each side of $L = 100m$ square and periodic boundary conditions
 were used throughout all the simulations. Diferent initial conditions were used for the system evolution, mainly:
 \begin{align}
-    n(x, y, 0) & = n_1\left(1 + A\sin \dfrac{\pi}{L} x\right) \\
-    p(x, y, 0) & = p_1\left(1 + A\sin \dfrac{\pi}{L} y\right)
+    n(x, y, 0) & = n_1\left(1 + A\sin \dfrac{\pi}{L} x\right) \label{initial n} \\
+    p(x, y, 0) & = p_1\left(1 + A\sin \dfrac{\pi}{L} y\right) \label{initial p}
 \end{align}
 where $n_1$ and $p_1$ denote the values of the components of the unstable fixed point $F_1$, which
 will be explained later, and A is a scaling factor for the initial distributions of $n$ and $p$. These conditions are used to
@@ -529,11 +534,29 @@ same qualitative properties of patchiness patterns.
 \begin{figure}[h]
     \centering
     \includegraphics[]{../images/incompressible_eddy_results.pdf}
-    \caption{Time evolution of the plankton concentration in system \eqref{advection dndt}-\eqref{advection dpdt} with a seeded-eddy incompressible flow.
-        (a) is for $t = 0$, (b) for $t = 135$, (c) for $t = 144$, (d) for $t = 156$,
+    \caption{Time evolution of the plankton concentration in system \eqref{advection dndt}-\eqref{advection dpdt} with a seeded-eddy incompressible flow,
+        and with initial conditions \eqref{initial n} - \eqref{initial p}.
+        Figure (a) is for $t = 0$, (b) for $t = 135$, (c) for $t = 144$, (d) for $t = 156$,
         (e) for $t = 168$ and (f) for $t = 180$.}
+    \label{plankton eddies incompressible}
 \end{figure}
+Here, such as highlighted in \cite{serizawa2008patchiness}, images \eqref{plankton eddies incompressible}b and \eqref{plankton eddies incompressible}d
+are very similar, showing an almost periodic behavior in the system with a period of about 45 time units. This is not exactly periodic, as mentioned in
+the summer report \cite{atharva2025project}.
 \subsubsection{Stochastic Gaussian model}
+Patchiness patterns were also successfully reproduced with the stochastic gaussian flow. The same observation can be made
+that figures \eqref{plankton gaussian incompressible}b and f are similar, perserving the quasi periodic
+behavior of the system. Another interesting aspect is that the patterns formed, while not the same are fairly similar to the ones seen in
+figure \eqref{plankton eddies incompressible} despite of having differnt flows acting on both the nutrient and plankton.
+\begin{figure}[h]
+    \centering
+    \includegraphics[]{../images/incompressible_random_results.pdf}
+    \caption{Time evolution of the plankton concentration in system \eqref{advection dndt}-\eqref{advection dpdt} with the stochastic gaussian incompressible flow,
+        and with initial conditions \eqref{initial n} - \eqref{initial p}.
+        Figure (a) is for $t = 0$, (b) for $t = 135$, (c) for $t = 144$, (d) for $t = 156$,
+        (e) for $t = 168$ and (f) for $t = 180$.}
+    \label{plankton gaussian incompressible}
+\end{figure}
 \subsection{Compressible flow}
 \subsubsection{Seeded eddy model}
 \subsubsection{Stochastic Gaussian model}
